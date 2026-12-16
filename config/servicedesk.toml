@@ -1,8 +1,8 @@
 # Configuracao do service desk. O script glpi_setup le este arquivo e aplica no GLPI pela API.
-# Rodar de novo nao duplica nada: o que ja existe (pelo nome) e mantido.
+# Rodar de novo não duplica nada: o que já existe (pelo nome) e mantido.
 
 [calendario]
-nome = "Horario comercial"
+nome = "Horário comercial"
 dias = [1, 2, 3, 4, 5]   # 0 = domingo ... 6 = sabado
 inicio = "08:00"
 fim = "18:00"
@@ -26,7 +26,7 @@ resolver = 480
 
 [[prioridades]]
 numero = 3
-nome = "Media"
+nome = "Média"
 atender = 60
 resolver = 960
 
@@ -44,11 +44,11 @@ resolver = 4800
 
 [[grupos]]
 nome = "N1 - Service Desk"
-descricao = "Primeiro nivel: registra, classifica e resolve o que tem roteiro na base de conhecimento."
+descricao = "Primeiro nível: registra, classifica e resolve o que tem roteiro na base de conhecimento."
 
 [[grupos]]
-nome = "N2 - Suporte Tecnico"
-descricao = "Segundo nivel: investiga incidentes tecnicos que o N1 nao resolveu."
+nome = "N2 - Suporte Técnico"
+descricao = "Segundo nível: investiga incidentes técnicos que o N1 não resolveu."
 
 # tipo: incidente, requisicao ou ambos. grupo = quem recebe o chamado dessa categoria.
 [[categorias]]
@@ -57,36 +57,36 @@ tipo = "ambos"
 grupo = "N1 - Service Desk"
 
 [[categorias]]
-nome = "Solicitacao de servico"
+nome = "Solicitação de serviço"
 tipo = "requisicao"
 grupo = "N1 - Service Desk"
 
 [[categorias]]
 nome = "Rede e internet"
 tipo = "incidente"
-grupo = "N2 - Suporte Tecnico"
+grupo = "N2 - Suporte Técnico"
 
 [[categorias]]
 nome = "Hardware"
 tipo = "incidente"
-grupo = "N2 - Suporte Tecnico"
+grupo = "N2 - Suporte Técnico"
 
 [[categorias]]
 nome = "Sistemas"
 tipo = "ambos"
-grupo = "N2 - Suporte Tecnico"
+grupo = "N2 - Suporte Técnico"
 
 [[artigos]]
 titulo = "Redefinir senha"
 texto = """
 <h2>Quando usar</h2>
-<p>O usuario esqueceu a senha ou a conta foi bloqueada por tentativas erradas.</p>
+<p>O usuário esqueceu a senha ou a conta foi bloqueada por tentativas erradas.</p>
 <h2>Passos</h2>
 <ol>
-<li>Confirme a identidade do usuario (matricula e nome do gestor).</li>
-<li>Gere uma senha temporaria e informe por um canal seguro (nunca por e-mail aberto).</li>
-<li>Marque a opcao de trocar a senha no proximo login.</li>
-<li>Peca para o usuario entrar e confirmar o acesso.</li>
+<li>Confirme a identidade do usuário (matrícula e nome do gestor).</li>
+<li>Gere uma senha temporária e informe por um canal seguro (nunca por e-mail aberto).</li>
+<li>Marque a opção de trocar a senha no próximo login.</li>
+<li>Peça para o usuário entrar e confirmar o acesso.</li>
 <li>Registre no chamado e encerre.</li>
 </ol>
 """
@@ -96,27 +96,27 @@ titulo = "Sem internet: primeiros passos"
 texto = """
 <h2>Antes de escalar para o N2</h2>
 <ol>
-<li>O cabo ou o Wi-Fi estao conectados? Outros aparelhos da mesma sala funcionam?</li>
+<li>O cabo ou o Wi-Fi estão conectados? Outros aparelhos da mesma sala funcionam?</li>
 <li>O computador recebeu IP (<code>ipconfig</code> no Windows)? IP 169.254.x.x indica falha no DHCP.</li>
 <li>Teste o gateway: <code>ping</code> no IP do roteador.</li>
-<li>Teste um site pelo IP (<code>ping 8.8.8.8</code>) e depois pelo nome (<code>ping google.com</code>). Se so o nome falha, o problema e DNS.</li>
-<li>Se so esse usuario esta sem rede, reinicie o adaptador. Se varios usuarios estao sem rede, escale para o N2 como incidente de prioridade alta.</li>
+<li>Teste um site pelo IP (<code>ping 8.8.8.8</code>) e depois pelo nome (<code>ping google.com</code>). Se só o nome falha, o problema é DNS.</li>
+<li>Se só esse usuário está sem rede, reinicie o adaptador. Se vários usuários estão sem rede, escale para o N2 como incidente de prioridade alta.</li>
 </ol>
 """
 
 [[artigos]]
-titulo = "Como abrir um chamado com informacao suficiente"
+titulo = "Como abrir um chamado com informação suficiente"
 texto = """
-<p>Um bom chamado tem: o que aconteceu, desde quando, quantas pessoas sao afetadas, a mensagem de erro (de preferencia com captura de tela) e o que ja foi tentado.</p>
+<p>Um bom chamado tem: o que aconteceu, desde quando, quantas pessoas são afetadas, a mensagem de erro (de preferência com captura de tela) e o que já foi tentado.</p>
 """
 
 [[chamados]]
-titulo = "Usuario sem acesso ao e-mail apos trocar de setor"
+titulo = "Usuário sem acesso ao e-mail após trocar de setor"
 tipo = "incidente"
 categoria = "Acesso e senhas"
 urgencia = 3
 impacto = 2
-descricao = "Usuario da contabilidade nao consegue entrar no e-mail desde a mudanca de setor."
+descricao = "Usuário da contabilidade não consegue entrar no e-mail desde a mudança de setor."
 
 [[chamados]]
 titulo = "Internet fora na sala do financeiro"
@@ -124,20 +124,20 @@ tipo = "incidente"
 categoria = "Rede e internet"
 urgencia = 4
 impacto = 4
-descricao = "Toda a sala do financeiro (8 pessoas) esta sem internet desde as 9h."
+descricao = "Toda a sala do financeiro (8 pessoas) está sem internet desde as 9h."
 
 [[chamados]]
-titulo = "Monitor sem imagem na recepcao"
+titulo = "Monitor sem imagem na recepção"
 tipo = "incidente"
 categoria = "Hardware"
 urgencia = 2
 impacto = 2
-descricao = "O monitor da recepcao liga mas nao mostra imagem. Cabo ja foi trocado."
+descricao = "O monitor da recepção liga mas não mostra imagem. Cabo já foi trocado."
 
 [[chamados]]
 titulo = "Instalar o sistema de vendas em notebook novo"
 tipo = "requisicao"
-categoria = "Solicitacao de servico"
+categoria = "Solicitação de serviço"
 urgencia = 2
 impacto = 1
 descricao = "Novo colaborador comercial precisa do sistema de vendas instalado."
@@ -148,7 +148,7 @@ tipo = "requisicao"
 categoria = "Acesso e senhas"
 urgencia = 3
 impacto = 1
-descricao = "Criar usuario de rede e e-mail para colaborador que inicia na segunda-feira."
+descricao = "Criar usuário de rede e e-mail para colaborador que inicia na segunda-feira."
 
 [[chamados]]
 titulo = "Sistema de pedidos lento no fim do dia"

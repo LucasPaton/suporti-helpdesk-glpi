@@ -1,8 +1,10 @@
-# Help desk com GLPI seguindo ITIL
+# Balcão
+
+**Help desk com GLPI seguindo ITIL**: o balcão de atendimento da TI, do chamado aberto ao encerrado.
 
 **Service desk completo com GLPI 10 em Docker**, configurado como código: categorias, grupos N1 e N2, SLA e base de conhecimento saem de um arquivo versionado.
 
-[![CI](https://github.com/LucasPaton/helpdesk-glpi-itil/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasPaton/helpdesk-glpi-itil/actions/workflows/ci.yml)
+[![CI](https://github.com/LucasPaton/balcao-helpdesk-glpi/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasPaton/balcao-helpdesk-glpi/actions/workflows/ci.yml)
 ![GLPI](https://img.shields.io/badge/GLPI-10.0.28-1A5A8A)
 ![MariaDB](https://img.shields.io/badge/MariaDB-10.11-003545?logo=mariadb&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
@@ -49,8 +51,8 @@ flowchart LR
 Requisitos: Docker com Docker Compose e Python 3.12.
 
 ```bash
-git clone https://github.com/LucasPaton/helpdesk-glpi-itil.git
-cd helpdesk-glpi-itil
+git clone https://github.com/LucasPaton/balcao-helpdesk-glpi.git
+cd balcao-helpdesk-glpi
 docker compose up -d --wait        # a primeira vez leva alguns minutos (instalação automática)
 ./scripts/habilitar_api.sh
 python -m glpi_setup configurar

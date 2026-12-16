@@ -1,0 +1,69 @@
+name: helpdesk-glpi
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${GLPI_DB_NAME:-glpi}
+      MARIADB_USER: ${GLPI_DB_USER:-glpi}
+      MARIADB_PASSWORD: ${GLPI_DB_PASSWORD:-glpi-lab-trocar}
+      MARIADB_ROOT_PASSWORD: ${GLPI_DB_ROOT_PASSWORD:-root-lab-trocar}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  glpi:
+    # Imagem oficial do projeto GLPI. Com as variaveis GLPI_DB_* ela instala o banco sozinha.
+    image: glpi/glpi:10.0.28
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GLPI_DB_HOST: db
+      GLPI_DB_PORT: "3306"
+      GLPI_DB_NAME: ${GLPI_DB_NAME:-glpi}
+      GLPI_DB_USER: ${GLPI_DB_USER:-glpi}
+      GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD:-glpi-lab-trocar}
+    volumes:
+      - glpi_data:/var/glpi
+    ports:
+      - "${GLPI_PORTA:-8080}:80"
+    healthcheck:
+      # saudavel quando a instalacao automatica terminou e a pagina responde
+      test: ["CMD-SHELL", "test -f /var/glpi/config/config_db.php && php -r 'exit(@file_get_contents(\"http://localhost/index.php\") === false ? 1 : 0);'"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 30s
+
+  # Backup diario do banco: docker compose --profile backup up -d backup
+  # Os arquivos ficam em ./backups (apague os antigos de tempos em tempos).
+  backup:
+    profiles: ["backup"]
+    image: mariadb:10.11
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MARIADB_PWD: ${GLPI_DB_ROOT_PASSWORD:-root-lab-trocar}
+      GLPI_DB_NAME: ${GLPI_DB_NAME:-glpi}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          mariadb-dump -h db -u root --single-transaction "$$GLPI_DB_NAME" | gzip > /backups/glpi-$$(date +%Y%m%d-%H%M%S).sql.gz
+          sleep 86400
+        done
+
+volumes:
+  db_data:
+  glpi_data:

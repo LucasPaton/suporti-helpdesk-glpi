@@ -17,6 +17,7 @@ class GLPIFalso:
         self.chamadas = []
 
     def listar(self, itemtype):
+        itemtype = "RuleTicket" if itemtype == "Rule" else itemtype  # Rule lista todas as regras
         return list(self.tabelas.get(itemtype, []))
 
     def criar(self, itemtype, dados):

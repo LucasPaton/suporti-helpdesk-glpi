@@ -14,9 +14,9 @@ class Configurador:
         self.log = log
         self.criados = 0
 
-    def garantir(self, itemtype, dados, campo="name"):
+    def garantir(self, itemtype, dados, campo="name", listar_como=None):
         """Devolve (id, criado). Procura pelo nome; so cria se nao achar."""
-        for item in self.api.listar(itemtype):
+        for item in self.api.listar(listar_como or itemtype):
             if item.get(campo) == dados[campo]:
                 self.log(f"  existe  {itemtype}: {dados[campo]}")
                 return item["id"], False
@@ -100,6 +100,7 @@ class Configurador:
                 "entities_id": 0,
                 "is_recursive": 1,
             },
+            listar_como="Rule",  # a busca por RuleTicket da erro na API; Rule lista todas
         )
         if novo:
             self.api.criar(

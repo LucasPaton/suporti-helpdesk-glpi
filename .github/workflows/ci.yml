@@ -33,7 +33,8 @@ jobs:
         run: |
           docker compose ps
           docker compose logs --tail=200
-      - name: Captura de tela dos chamados
+      - name: Captura de tela dos chamados (opcional)
+        continue-on-error: true
         if: success()
         run: |
           pip install playwright

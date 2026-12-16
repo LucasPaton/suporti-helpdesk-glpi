@@ -14,7 +14,7 @@ with sync_playwright() as p:
     navegador = p.chromium.launch()
     pagina = navegador.new_page(viewport={"width": 1400, "height": 800})
     pagina.goto(f"{URL}/index.php")
-    pagina.fill("input[name=login_name]", "glpi")
+    pagina.fill("#login_name", "glpi")
     pagina.fill("input[type=password]", "glpi")
     pagina.click("button[type=submit]")
     pagina.wait_for_load_state("networkidle")

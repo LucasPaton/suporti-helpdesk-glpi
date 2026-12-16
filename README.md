@@ -20,6 +20,8 @@ Ambiente de help desk que sobe com um comando e já nasce organizado segundo o I
 - tudo aplicado pela **API REST** do GLPI por um script Python **idempotente**: rodar de novo não duplica nada;
 - **backup** e restauração do banco, e documentação dos [processos](docs/processos.md).
 
+![Lista de chamados no GLPI](docs/chamados-glpi.png)
+
 ## Arquitetura
 
 ```mermaid

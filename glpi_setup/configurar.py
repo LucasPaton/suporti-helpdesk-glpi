@@ -116,7 +116,7 @@ class Configurador:
     def regras(self, grupos, categorias, slas):
         for c in self.cfg["categorias"]:
             self.regra(
-                f"Atribuicao: {c['nome']} -> {c['grupo']}",
+                f"Atribuicao: {c['nome']} para {c['grupo']}",
                 "itilcategories_id",
                 categorias[c["nome"]],
                 {"_groups_id_assign": grupos[c["grupo"]]},

@@ -55,10 +55,10 @@ flowchart LR
 | Parte | Arquivo | Papel |
 |---|---|---|
 | Ambiente | `docker-compose.yml` | GLPI, MariaDB e serviço opcional de backup diário |
-| Configuração | `config/servicedesk.toml` | Calendário, SLA, grupos, categorias, artigos, chamados de exemplo e interface (idioma, paleta, colunas) |
+| Configuração | `config/servicedesk.toml` | Calendário, SLA, grupos, categorias, artigos, chamados de exemplo e interface (idioma e paleta) |
 | Paleta | `glpi/suporti.scss` | Cores do projeto no GLPI, montada em `css/palettes/` |
 | Script | `glpi_setup/` | Lê e valida o TOML, monta as chamadas e aplica pela API sem duplicar |
-| API | `scripts/habilitar_api.sh` | Liga a API REST e libera o acesso de fora do container |
+| API | `scripts/habilitar_api.sh` | Liga a API REST, libera o acesso de fora do container e define as colunas da lista de chamados |
 | Backup | `scripts/backup.sh`, `scripts/restaurar.sh` | Dump compactado do banco e restauração |
 | Processos | `docs/processos.md` | Abertura, triagem, escalonamento, incidente x requisição x problema, encerramento |
 | Teste ponta a ponta | `scripts/teste_ponta_a_ponta.sh` | Sobe tudo, configura duas vezes, confere pela API e abre um chamado |

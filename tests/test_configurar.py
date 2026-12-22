@@ -113,27 +113,17 @@ def test_montagem_das_chamadas(cfg):
     assert campos == {"slas_id_tto", "slas_id_ttr"}
 
 
-def test_interface_em_portugues_e_colunas_dos_chamados(cfg):
+def test_interface_em_portugues(cfg):
     api = GLPIFalso()
     api.tabelas["User"] = [
         {"id": 2, "name": "glpi", "language": "en_GB", "palette": "auror"},
         {"id": 9, "name": "outro", "language": "en_GB", "palette": "auror"},
     ]
-    api.tabelas["DisplayPreference"] = [
-        {"id": 1, "itemtype": "Ticket", "num": 4, "rank": 1, "users_id": 0},
-        {"id": 2, "itemtype": "Computer", "num": 4, "rank": 1, "users_id": 0},
-    ]
     configurar(api, cfg, log=lambda _: None)
     usuarios = {u["name"]: u for u in api.tabelas["User"]}
     assert (usuarios["glpi"]["language"], usuarios["glpi"]["palette"]) == ("pt_BR", "suporti")
     assert usuarios["outro"]["language"] == "en_GB"  # fora da lista: nao mexe
-    colunas = sorted(
-        (p for p in api.tabelas["DisplayPreference"] if p["itemtype"] == "Ticket"), key=lambda p: p["rank"]
-    )
-    assert [p["num"] for p in colunas] == cfg["interface"]["colunas_chamados"]
-    assert any(p["itemtype"] == "Computer" for p in api.tabelas["DisplayPreference"])
 
     antes = len(api.chamadas)
     configurar(api, cfg, log=lambda _: None)
-    novas = [c for c in api.chamadas[antes:] if c[0] in ("User", "DisplayPreference")]
-    assert novas == []  # segunda execucao nao muda nada
+    assert [c for c in api.chamadas[antes:] if c[0] == "User"] == []  # segunda execucao nao muda nada

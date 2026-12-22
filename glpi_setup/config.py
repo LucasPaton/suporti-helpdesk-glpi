@@ -54,7 +54,7 @@ def validar(cfg):
     categorias = _nomes(cfg, "categorias", "nome")
 
     if "interface" in cfg:
-        _exigir(cfg["interface"], ["usuarios", "idioma", "paleta", "colunas_chamados"], "[interface]")
+        _exigir(cfg["interface"], ["usuarios", "idioma", "paleta"], "[interface]")
 
     for a in cfg.get("artigos", []):
         _exigir(a, ["titulo", "texto"], "[[artigos]]")

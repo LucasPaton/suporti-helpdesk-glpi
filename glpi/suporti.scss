@@ -1,0 +1,17 @@
+// Paleta "suporti" do GLPI: mesmas cores do banner do projeto (azul serviço + verde resolvido).
+// Montada em css/palettes/ pelo docker-compose; o GLPI compila na primeira vez que a página é aberta.
+@import "defaults";
+
+$primary: #60A5FA;       // azul do tema; texto escuro sobre ele (5,6:1)
+$primary-fg: #0C2D48;
+$secondary: #0C2D48;
+$fg-secondary: #F0F9FF;
+$link-color: #1D4ED8;    // links sobre fundo claro (6,7:1)
+$mainmenu_bg: #0C2D48;   // menu lateral no fundo do banner
+$mainmenu_fg: #F0F9FF;
+$logo: "../pics/logos/logo-GLPI-100-white.png";
+$logo_reduced: "../pics/logos/logo-G-100-white.png";
+$badge-bg: #DBEAFE;
+$badge-fg: #0C2D48;
+
+@import "../includes/palette_light";

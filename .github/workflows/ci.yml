@@ -33,15 +33,15 @@ jobs:
         run: |
           docker compose ps
           docker compose logs --tail=200
-      - name: Captura de tela dos chamados (opcional)
+      - name: Capturas de tela do GLPI (opcional)
         continue-on-error: true
         if: success()
         run: |
           pip install playwright
           playwright install --with-deps chromium
-          python scripts/captura_chamados.py docs/chamados-glpi.png
+          python scripts/captura_chamados.py docs
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: captura-chamados
-          path: docs/chamados-glpi.png
+          path: docs/*-glpi.png

@@ -7,6 +7,15 @@ dias = [1, 2, 3, 4, 5]   # 0 = domingo ... 6 = sabado
 inicio = "08:00"
 fim = "18:00"
 
+# Interface dos usuários padrão do GLPI: idioma e paleta de cores (glpi/suporti.scss).
+# colunas_chamados = opções de busca do GLPI mostradas na lista de chamados, nesta ordem
+# (12 status, 14 tipo, 3 prioridade, 7 categoria, 8 grupo atribuído, 18 tempo para resolver, 15 abertura).
+[interface]
+usuarios = ["glpi", "tech", "normal", "post-only"]
+idioma = "pt_BR"
+paleta = "suporti"
+colunas_chamados = [12, 14, 3, 7, 8, 18, 15]
+
 [slm]
 nome = "SLA Service Desk"
 

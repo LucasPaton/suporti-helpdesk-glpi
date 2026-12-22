@@ -1,16 +1,22 @@
-# SuporTI
+<p align="center"><img src="docs/banner.svg" width="100%" alt="SuporTI: chamados com N1/N2, SLA e base de conhecimento no GLPI"></p>
 
-**Help desk com GLPI seguindo ITIL**: o suporte de TI do chamado aberto ao encerrado.
+<p align="center">
+  <a href="https://github.com/LucasPaton/suporti-helpdesk-glpi/actions/workflows/ci.yml"><img src="https://github.com/LucasPaton/suporti-helpdesk-glpi/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/GLPI%2010.0.28-0C2D48?style=flat-square" alt="GLPI 10.0.28">
+  <img src="https://img.shields.io/badge/MariaDB%2010.11-0C2D48?style=flat-square&logo=mariadb&logoColor=60A5FA" alt="MariaDB 10.11">
+  <img src="https://img.shields.io/badge/Docker%20Compose-0C2D48?style=flat-square&logo=docker&logoColor=60A5FA" alt="Docker Compose">
+  <img src="https://img.shields.io/badge/Python%203.12-0C2D48?style=flat-square&logo=python&logoColor=60A5FA" alt="Python 3.12">
+</p>
 
-**Service desk completo com GLPI 10 em Docker**, configurado como código: categorias, grupos N1 e N2, SLA e base de conhecimento saem de um arquivo versionado.
+**Um service desk que nasce organizado: o desenho ITIL fica num arquivo versionado e é aplicado no GLPI pela API.**
+Categorias, grupos N1 e N2, regras de atribuição, SLA em horário comercial e base de conhecimento saem de
+`config/servicedesk.toml`. Sobe com Docker Compose e o CI prova, a cada push, que rodar de novo não duplica nada.
 
-[![CI](https://github.com/LucasPaton/suporti-helpdesk-glpi/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasPaton/suporti-helpdesk-glpi/actions/workflows/ci.yml)
-![GLPI](https://img.shields.io/badge/GLPI-10.0.28-1A5A8A)
-![MariaDB](https://img.shields.io/badge/MariaDB-10.11-003545?logo=mariadb&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+**[Arquitetura](#arquitetura) · [Como rodar](#como-rodar) · [Processos de atendimento](docs/processos.md) · [Testes e CI](#testes-e-ci)**
 
-## Sobre
+![Fila de chamados no GLPI em português: tipo, prioridade, categoria, grupo N1 ou N2 e prazo de solução](docs/chamados-glpi.png)
+
+## Visão geral
 
 Ambiente de help desk que sobe com um comando e já nasce organizado segundo o ITIL:
 
@@ -22,7 +28,17 @@ Ambiente de help desk que sobe com um comando e já nasce organizado segundo o I
 - tudo aplicado pela **API REST** do GLPI por um script Python **idempotente**: rodar de novo não duplica nada;
 - **backup** e restauração do banco, e documentação dos [processos](docs/processos.md).
 
-![Lista de chamados no GLPI](docs/chamados-glpi.png)
+## O que o projeto demonstra
+
+- Processo de atendimento ITIL: incidente x requisição, triagem, escalonamento N1 → N2 e encerramento ([processos](docs/processos.md)).
+- Configuração como código: o script aplica tudo pela API REST e é idempotente.
+- SLA de atender e de resolver por prioridade, contado em horário comercial, aplicado por regra de negócio.
+- Interface do GLPI em português, com uma paleta própria nas cores do projeto (`glpi/suporti.scss`).
+- Backup e restauração do banco.
+
+Cada chamado de exemplo recebe o grupo pela categoria e o prazo pela prioridade:
+
+![Chamado de rede atribuído ao N2 com os prazos de SLA calculados](docs/sla-glpi.png)
 
 ## Arquitetura
 
@@ -39,7 +55,8 @@ flowchart LR
 | Parte | Arquivo | Papel |
 |---|---|---|
 | Ambiente | `docker-compose.yml` | GLPI, MariaDB e serviço opcional de backup diário |
-| Configuração | `config/servicedesk.toml` | Calendário, SLA, grupos, categorias, artigos e chamados de exemplo |
+| Configuração | `config/servicedesk.toml` | Calendário, SLA, grupos, categorias, artigos, chamados de exemplo e interface (idioma, paleta, colunas) |
+| Paleta | `glpi/suporti.scss` | Cores do projeto no GLPI, montada em `css/palettes/` |
 | Script | `glpi_setup/` | Lê e valida o TOML, monta as chamadas e aplica pela API sem duplicar |
 | API | `scripts/habilitar_api.sh` | Liga a API REST e libera o acesso de fora do container |
 | Backup | `scripts/backup.sh`, `scripts/restaurar.sh` | Dump compactado do banco e restauração |
@@ -77,7 +94,16 @@ docker compose --profile backup up -d backup           # opcional: backup autom�
 
 A restauração substitui o conteúdo atual do banco.
 
-## Decisões
+## Testes e CI
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/ruff check . && .venv/bin/pytest
+```
+
+Os testes unitários usam uma API simulada em memória e cobrem validação da configuração, montagem das chamadas e idempotência. O job de ponta a ponta do GitHub Actions sobe o Docker Compose, roda a configuração duas vezes (a segunda não pode criar nada), confere categorias, grupos, SLAs e artigos pela API, abre um chamado e confere categoria, grupo e SLA aplicados (depois apaga esse chamado de teste). O mesmo job tira as capturas do README com Playwright.
+
+## Decisões técnicas
 
 - **Imagem oficial `glpi/glpi` com tag fixa (10.0.28)**: mantida pelo projeto GLPI, instala o banco sozinha a partir das variáveis `GLPI_DB_*`. A tag fixa evita surpresas de atualização.
 - **Configuração como código**: o desenho do service desk vive em um TOML revisável no Git, não em cliques na interface.
@@ -86,18 +112,13 @@ A restauração substitui o conteúdo atual do banco.
 - **Cliente HTTP só com biblioteca padrão**: sem dependências de execução, só `pytest` e `ruff` no desenvolvimento.
 - **API habilitada por SQL no setup**: o GLPI não tem comando para isso, e o app token fica criptografado no banco; por isso o laboratório usa login e senha da API, sem app token.
 
-## Testes
-
-```bash
-python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/ruff check . && .venv/bin/pytest
-```
-
-Os testes unitários usam uma API simulada em memória e cobrem validação da configuração, montagem das chamadas e idempotência. O job de ponta a ponta do GitHub Actions sobe o Docker Compose, roda a configuração duas vezes (a segunda não pode criar nada), confere categorias, grupos, SLAs e artigos pela API, abre um chamado e confere categoria, grupo e SLA aplicados.
-
-## Próximos passos
+## Limitações e próximos passos
 
 - Alertas de violação de SLA por e-mail (depende de servidor de e-mail).
 - Pesquisa de satisfação ativada por padrão.
 - Autenticação por token de usuário e app token na API.
 - Relatórios salvos (chamados por categoria e por tempo de atendimento) e integração com LDAP.
+
+## Autor
+
+Lucas Paton · [LinkedIn](https://www.linkedin.com/in/lucas-paton-120620268) · [GitHub](https://github.com/LucasPaton)

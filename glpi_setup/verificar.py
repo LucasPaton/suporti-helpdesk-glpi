@@ -58,4 +58,5 @@ def verificar(api, cfg, log=print):
         falhas.append(f"SLA aplicado '{sla_ttr['name']}', esperado '{esperado}'")
     if grupo_id not in grupos_do_chamado:
         falhas.append("grupo da categoria nao foi atribuido ao chamado")
+    api.apagar("Ticket", novo)  # o chamado de teste nao fica na lista de exemplo
     return falhas

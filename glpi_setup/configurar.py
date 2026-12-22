@@ -150,6 +150,32 @@ class Configurador:
                 },
             )
 
+    def interface(self):
+        """Idioma e paleta dos usuarios e colunas da lista de chamados. So muda o que difere."""
+        it = self.cfg.get("interface")
+        if not it:
+            return
+        querido = {"language": it["idioma"], "palette": it["paleta"]}
+        for u in self.api.listar("User"):
+            if u.get("name") in it["usuarios"] and any(u.get(k) != v for k, v in querido.items()):
+                self.api.atualizar("User", u["id"], querido)
+                self.log(f"  ajustado User: {u['name']} ({it['idioma']}, paleta {it['paleta']})")
+
+        # preferencias globais (users_id 0) de exibicao da busca de chamados
+        atuais = sorted(
+            (p for p in self.api.listar("DisplayPreference")
+             if p.get("itemtype") == "Ticket" and p.get("users_id") == 0),
+            key=lambda p: p["rank"],
+        )
+        if [p["num"] for p in atuais] != it["colunas_chamados"]:
+            for p in atuais:
+                self.api.apagar("DisplayPreference", p["id"])
+            for rank, num in enumerate(it["colunas_chamados"], start=1):
+                self.api.criar(
+                    "DisplayPreference", {"itemtype": "Ticket", "num": num, "rank": rank, "users_id": 0}
+                )
+            self.log(f"  ajustado DisplayPreference: colunas de chamados {it['colunas_chamados']}")
+
     def executar(self):
         calendario = self.calendario()
         slas = self.slas(calendario)
@@ -158,6 +184,7 @@ class Configurador:
         self.regras(grupos, categorias, slas)
         self.artigos()
         self.chamados(categorias)
+        self.interface()
         self.log(f"Concluido: {self.criados} item(ns) criado(s).")
         return self.criados
 

@@ -50,3 +50,10 @@ class ClienteGLPI:
     def criar(self, itemtype, dados):
         """Cria um item e devolve o id."""
         return self._requisicao("POST", itemtype, {"input": dados})["id"]
+
+    def atualizar(self, itemtype, id_, dados):
+        self._requisicao("PUT", f"{itemtype}/{id_}", {"input": dados})
+
+    def apagar(self, itemtype, id_):
+        """Apaga de vez (sem passar pela lixeira)."""
+        self._requisicao("DELETE", f"{itemtype}/{id_}?force_purge=true")

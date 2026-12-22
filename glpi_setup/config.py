@@ -53,6 +53,9 @@ def validar(cfg):
             raise ValueError(f"categoria {c['nome']}: grupo '{c['grupo']}' nao existe")
     categorias = _nomes(cfg, "categorias", "nome")
 
+    if "interface" in cfg:
+        _exigir(cfg["interface"], ["usuarios", "idioma", "paleta", "colunas_chamados"], "[interface]")
+
     for a in cfg.get("artigos", []):
         _exigir(a, ["titulo", "texto"], "[[artigos]]")
     for ch in cfg.get("chamados", []):

@@ -117,11 +117,15 @@ def test_interface_em_portugues(cfg):
     api = GLPIFalso()
     api.tabelas["User"] = [
         {"id": 2, "name": "glpi", "language": "en_GB", "palette": "auror"},
+        {"id": 3, "name": "normal", "language": "en_GB", "palette": "auror"},
         {"id": 9, "name": "outro", "language": "en_GB", "palette": "auror"},
     ]
     configurar(api, cfg, log=lambda _: None)
     usuarios = {u["name"]: u for u in api.tabelas["User"]}
     assert (usuarios["glpi"]["language"], usuarios["glpi"]["palette"]) == ("pt_BR", "suporti")
+    assert usuarios["normal"]["realname"] == "Camila Rocha"
+    financeiro = next(t for t in api.tabelas["Ticket"] if t["name"] == "Internet fora na sala do financeiro")
+    assert financeiro["_users_id_requester"] == 3
     assert usuarios["outro"]["language"] == "en_GB"  # fora da lista: nao mexe
 
     antes = len(api.chamadas)

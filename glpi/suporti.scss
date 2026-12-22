@@ -15,3 +15,11 @@ $badge-bg: #DBEAFE;
 $badge-fg: #0C2D48;
 
 @import "../includes/palette_light";
+
+// Texto escuro nos botões primários (o Tabler usa branco, que fica com 2,5:1 sobre o azul claro).
+.btn-primary,
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    color: $primary-fg !important;
+}

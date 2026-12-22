@@ -137,27 +137,33 @@ class Configurador:
             )
 
     def chamados(self, categorias):
+        usuarios = {u["name"]: u["id"] for u in self.api.listar("User")}
         for c in self.cfg.get("chamados", []):
-            self.garantir(
-                "Ticket",
-                {
-                    "name": c["titulo"],
-                    "content": c["descricao"],
-                    "type": TIPO_CHAMADO[c["tipo"]],
-                    "itilcategories_id": categorias[c["categoria"]],
-                    "urgency": c["urgencia"],
-                    "impact": c["impacto"],
-                },
-            )
+            dados = {
+                "name": c["titulo"],
+                "content": c["descricao"],
+                "type": TIPO_CHAMADO[c["tipo"]],
+                "itilcategories_id": categorias[c["categoria"]],
+                "urgency": c["urgencia"],
+                "impact": c["impacto"],
+            }
+            if c.get("solicitante") in usuarios:
+                dados["_users_id_requester"] = usuarios[c["solicitante"]]
+            self.garantir("Ticket", dados)
 
     def interface(self):
-        """Idioma e paleta dos usuarios. So muda o que difere."""
+        """Idioma, paleta e nome exibido dos usuarios. So muda o que difere."""
         it = self.cfg.get("interface")
         if not it:
             return
-        querido = {"language": it["idioma"], "palette": it["paleta"]}
         for u in self.api.listar("User"):
-            if u.get("name") in it["usuarios"] and any(u.get(k) != v for k, v in querido.items()):
+            if u.get("name") not in it["usuarios"]:
+                continue
+            # o GLPI mostra "sobrenome nome"; o nome completo vai no sobrenome para aparecer na ordem certa
+            querido = {"language": it["idioma"], "palette": it["paleta"]}
+            if u["name"] in it.get("nomes", {}):
+                querido |= {"realname": it["nomes"][u["name"]], "firstname": ""}
+            if any(u.get(k) != v for k, v in querido.items()):
                 self.api.atualizar("User", u["id"], querido)
                 self.log(f"  ajustado User: {u['name']} ({it['idioma']}, paleta {it['paleta']})")
 
@@ -168,8 +174,8 @@ class Configurador:
         categorias = self.categorias(grupos)
         self.regras(grupos, categorias, slas)
         self.artigos()
-        self.chamados(categorias)
         self.interface()
+        self.chamados(categorias)
         self.log(f"Concluido: {self.criados} item(ns) criado(s).")
         return self.criados
 

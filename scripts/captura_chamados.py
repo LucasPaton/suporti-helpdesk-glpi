@@ -28,6 +28,7 @@ with sync_playwright() as p:
     pagina.screenshot(path=PASTA / "chamados-glpi.png")
 
     pagina.get_by_role("link", name=CHAMADO_SLA).first.click()
+    pagina.set_viewport_size({"width": 1440, "height": 1440})  # painel da direita inteiro: atores e SLA
     pagina.wait_for_load_state("networkidle")
     pagina.wait_for_timeout(1500)
     pagina.screenshot(path=PASTA / "sla-glpi.png")

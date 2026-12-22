@@ -5,6 +5,7 @@ Gera docs/chamados-glpi.png (lista de chamados) e docs/sla-glpi.png (um chamado 
 """
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -30,6 +31,8 @@ with sync_playwright() as p:
     pagina.get_by_role("link", name=CHAMADO_SLA).first.click()
     pagina.set_viewport_size({"width": 1440, "height": 1440})  # painel da direita inteiro: atores e SLA
     pagina.wait_for_load_state("networkidle")
+    for secao in ("Itens", "Níveis de serviço"):  # fecha os itens e abre os prazos de SLA
+        pagina.get_by_role("button", name=re.compile(secao)).first.click()
     pagina.wait_for_timeout(1500)
     pagina.screenshot(path=PASTA / "sla-glpi.png")
     navegador.close()

@@ -33,6 +33,7 @@ with sync_playwright() as p:
     pagina.wait_for_load_state("networkidle")
     for secao in ("Itens", "Níveis de serviço"):  # fecha os itens e abre os prazos de SLA
         pagina.get_by_role("button", name=re.compile(secao)).first.click()
+    pagina.mouse.move(0, 0)  # sem dica de ferramenta na captura
     pagina.wait_for_timeout(1500)
     pagina.screenshot(path=PASTA / "sla-glpi.png")
     navegador.close()

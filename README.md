@@ -75,6 +75,9 @@ docker compose up -d --wait        # a primeira vez leva alguns minutos (instala
 python -m glpi_setup configurar
 ```
 
+No Windows (PowerShell), cada script tem uma versão `.ps1` ao lado: `.\scripts\habilitar_api.ps1`,
+`.\scripts\teste_ponta_a_ponta.ps1`, `.\scripts\backup.ps1` e `.\scripts\restaurar.ps1 <arquivo>`.
+
 | Serviço | Endereço | Acesso do laboratório |
 |---|---|---|
 | GLPI | <http://localhost:8080> | `glpi` / `glpi` (super-admin); o GLPI também traz `tech`, `normal` e `post-only` |
